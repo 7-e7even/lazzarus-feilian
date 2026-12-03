@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lazzarus-dispatch"
+version = "0.1.0"
+description = "Modular Python mail dispatch, urgency routing, RBAC, and Human-in-the-Loop notification library for Project Lazarus."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Hayao Yoshimura", email = "yoshimura.hayao@gmail.com" },
+]
+keywords = ["lazarus", "smtp", "gmail", "multiagent", "rbac", "human-in-the-loop", "routing"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Typing :: Typed",
+]
+# Zero third-party runtime dependencies: 100% Python standard library
+dependencies = []
+
+[project.scripts]
+lazzarus-dispatch = "lazzarus_dispatch.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
