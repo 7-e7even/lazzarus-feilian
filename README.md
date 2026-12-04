@@ -1,51 +1,81 @@
-# lazzarus-dispatch — ラザルス · Librería Python de Despacho, Urgencia y RBAC
+# lazzarus-feilian — 飛廉 · ラザルス
 
+```text
+             風 伯   ·   飛 廉   ·   疾 風
+         ╔═══════════════════════════════════╗
+         ║      飛   廉    //    0 x 7 7     ║
+         ║    急 報   ·   信 使   ·   密 印    ║
+         ╚═══════════════════════════════════╝
+          御 風 而 行  ·  疾 如 雷 電  ·  無 漏 無 失
+```
+
+> **Repositorio:** `7-e7even/lazzarus-feilian`  
 > **Autor:** Hayao Yoshimura (`ハヤオ・ヨシムラ`) — `yoshimura.hayao@gmail.com`  
-> **Parte del ecosistema:** Project Lazarus (`lazZarus` / `ラザルス`)
-
-Librería Python modular (cero dependencias externas de terceros; 100% biblioteca estándar de Python 3.10+) para enviar correos vía **Google / Gmail SMTP**, enrutar alertas a los desarrolladores (`Z77`, `Z1`–`Z7`) según **jerarquía de urgencia (`P0`–`P3`)** y permitir que sistemas multiagente (como **Scyfa** o cualquier orquestador interno) o el sitio web envíen mensajes bajo **niveles estrictos de permisos (RBAC)** y aprobación **Human-in-the-Loop (HITL)**.
+> **Rol en Project Lazarus (`lazZarus`):** Motor independiente de mensajería, enrutamiento de alertas por código `Z` y servidor SMTP propio. *(Separado de `lazzarus-website` y de `lazzarus-shibboleth`.)*
 
 ---
 
-## Niveles de Permisos (RBAC)
+## I. Origen del Nombre: Feilian (`飛廉`), Espíritu del Viento
 
-| Nivel | Enum | Qué puede hacer |
+En la mitología china antigua —recogida en textos clásicos como el *Chu Ci* (`楚辭`, *Canciones de Chu*) y las crónicas tradicionales de la era Shang y Zhou—, **Feilian (`飛廉`, *Fēilián*)**, venerado también como **Fēngbó (`風伯`, *Señor del Viento*)**, es el espíritu que gobierna las corrientes del aire y recorre el cielo como mensajero de velocidad inalcanzable.
+
+La iconografía tradicional lo describe como una criatura quimérica alada —cuerpo de ciervo, cabeza de ave, cuernos, cola de serpiente y pelaje moteado de leopardo— que resguarda los vientos en un odre sellado (`風囊`, *Fēngnáng*) para liberarlos solo con medida, dirección y propósito exactos.
+
+### Correspondencia Arquitectónica en `lazzarus-feilian`
+
+| Símbolo | Lectura | Principio en `lazzarus-feilian` |
 |---|---|---|
-| `0` | `LEVEL_0_DRAFT_ONLY` | Solo genera y almacena borradores en memoria (`dry-run`); nunca transmite por SMTP. |
-| `1` | `LEVEL_1_WEBSITE_INGRESS` | Reservado para `lazzarus_website` (`/api/contact`). Enruta consultas `P1`–`P3` al equipo interno; no puede emitir alertas `P0` ni correos externos arbitrarios. |
-| `2` | `LEVEL_2_AGENT_INTERNAL` | Sistemas multiagente internos. Pueden alertar a desarrolladores en cualquier nivel (`P0`–`P3`) según categoría y urgencia; bloqueados para correos externos. |
-| `3` | `LEVEL_3_AGENT_EXTERNAL_HITL` | Sistemas multiagente autorizados a enviar correos **a nombre de `Project Lazarus`** a destinatarios externos **solo si presentan un token HMAC `Human-in-the-Loop` válido y vigente** vinculado al destinatario y asunto exactos. |
-| `4` | `LEVEL_4_ADMIN` | Operador administrador (`Z77`). Puede emitir tokens HITL, enviar correos externos directamente y despachar cualquier nivel de urgencia. |
+| `飛廉` | *Fēilián* | Mensajero veloz del ecosistema Project Lazarus: despacho en milisegundos sin dependencias pesadas. |
+| `風囊` | *Fēngnáng* (Odre del viento) | Contención y permisos **RBAC (`LEVEL_0` a `LEVEL_4`)**: ningún flujo saliente se libera sin autorización. |
+| `急報` | *Jíbào* (Despacho urgente) | Jerarquía determinista de urgencias **`P0`–`P3`** dirigida a especialistas por código `Z` (`Z77`, `Z1`–`Z7`). |
+| `密印` | *Mìyìn* (Sello secreto) | Aprobación criptográfica **Human-in-the-Loop (HMAC-SHA256)** ligada al destinatario y asunto exactos. |
+| `信使` | *Xìnshǐ* (Emisario) | Envíos formales a nombre de `Project Lazarus`, puente HTTP autenticado y servidor SMTP entrante RFC-5321. |
+
+> **Nota técnica:** El repositorio se llama **`lazzarus-feilian`**, y expone el paquete Python importable `lazzarus_dispatch` (y el binario CLI `lazzarus-dispatch`) para mantener compatibilidad directa con integraciones y pruebas.
 
 ---
 
-## Matriz de Urgencia y Enrutamiento por Código `Z`
+## II. Niveles de Permisos — El Odre Sellado (`RBAC`)
 
-- **`P0_CRITICAL`**: Escala inmediatamente a `Z77` + `Z5` (Seguridad) + `Z1` (Operaciones) + especialistas de la categoría.
+| Nivel | Enum | Alcance Autorizado |
+|---|---|---|
+| `0` | `LEVEL_0_DRAFT_ONLY` | Solo genera borradores en memoria (`dry-run`); jamás transmite por SMTP. |
+| `1` | `LEVEL_1_WEBSITE_INGRESS` | Reservado para `lazzarus-website` (`/api/contact`). Enruta consultas `P1`–`P3` al equipo interno; no puede emitir alertas `P0` ni correos externos arbitrarios. |
+| `2` | `LEVEL_2_AGENT_INTERNAL` | Sistemas multiagente internos (ej. Scyfa). Pueden alertar a desarrolladores (`P0`–`P3`) según categoría y urgencia; bloqueados para correos externos. |
+| `3` | `LEVEL_3_AGENT_EXTERNAL_HITL` | Sistemas multiagente autorizados a enviar correos **a nombre de `Project Lazarus`** a terceros **solo con un token HMAC `Human-in-the-Loop` válido y vigente**. |
+| `4` | `LEVEL_4_ADMIN` | Operador administrador (`Z77`). Emite tokens HITL, envía correos externos directamente y despacha cualquier nivel de urgencia. |
+
+---
+
+## III. Matriz de Urgencia y Corrientes de Enrutamiento (`急報`)
+
+- **`P0_CRITICAL`**: Escala de inmediato a `Z77` + `Z5` (Seguridad) + `Z1` (Operaciones) + especialistas de la categoría.
 - **`P1_HIGH`**: Notifica a `Z77` + `Z1` + especialistas (ej. evaluación B2B de Scyfa -> `Z77`, `Z1`, `Z6`).
 - **`P2_MEDIUM`**: Enruta por especialidad técnica (`ai_research` -> `Z7, Z77, Z6`; `platform_fullstack` -> `Z2, Z77`; `integrations` -> `Z4, Z77`; `security` -> `Z5, Z77, Z1`; `innovation` -> `Z3, Z77`).
-- **`P3_LOW`**: Notificación de bajo ruido (`Z77` y especialista primario si aplica).
+- **`P3_LOW`**: Despacho de bajo ruido (`Z77` y especialista primario si aplica).
 
-> **Regla OpSec:** Los correos reales de los integrantes nunca viven en el código fuente; se resuelven exclusivamente desde `LAZZARUS_DIRECTORY_JSON` o `LAZZARUS_EMAIL_<ZCODE>`.
+> **Regla OpSec (`無漏` — Cero Fugas):** Los correos reales de los integrantes nunca viven en el código fuente; se resuelven exclusivamente desde `LAZZARUS_DIRECTORY_JSON` o `LAZZARUS_EMAIL_<ZCODE>`.
 
 ---
 
-## Instalación Local o Desde GitHub
+## IV. Instalación (100 % Python 3.10+ Estándar, Cero Dependencias Externas)
+
+**En local:**
 
 ```bash
-cd ~/lazzarus/dispatch
+cd ~/lazzarus/feilian
 pip install -e .
 ```
 
-Desde otro proyecto Python (ej. orquestador multiagente de Scyfa):
+**Desde otro proyecto Python (ej. orquestador multiagente de Scyfa):**
 
 ```bash
-pip install git+ssh://git@github.com/7-e7even/lazzarus-dispatch.git
+pip install git+ssh://git@github.com/7-e7even/lazzarus-feilian.git
 ```
 
 ---
 
-## Ejemplo de Uso en Python (Multiagente + Alertas a Desarrolladores)
+## V. Uso como Librería Python (Multiagente + Alertas + HITL)
 
 ```python
 from lazzarus_dispatch import (
@@ -58,9 +88,9 @@ from lazzarus_dispatch import (
     Urgency,
 )
 
-dispatcher = LazarusDispatcher.from_env()  # Usa Gmail SMTP desde .env
+dispatcher = LazarusDispatcher.from_env()  # Usa Google/Gmail SMTP desde .env
 
-# 1) Un agente interno envia alerta P0 de seguridad a Z77, Z5 y Z1
+# 1) Un agente interno dispara alerta P0 de seguridad hacia Z77, Z5 y Z1
 agent_internal = CallerContext(
     caller_id="scyfa-monitor",
     permission_level=PermissionLevel.LEVEL_2_AGENT_INTERNAL,
@@ -77,7 +107,7 @@ dispatcher.send_dev_alert(
     ),
 )
 
-# 2) El operador (Z77) aprueba un correo externo (Human-in-the-Loop)
+# 2) El operador (Z77) emite el sello Human-in-the-Loop para un envio externo
 admin = CallerContext(
     caller_id="operator-z77",
     permission_level=PermissionLevel.LEVEL_4_ADMIN,
@@ -90,7 +120,7 @@ approval_token = dispatcher.mint_hitl_approval(
     ttl_seconds=900,
 )
 
-# 3) El agente multiagente despacha el correo a nombre de Project Lazarus con el token
+# 3) El agente multiagente envia el correo a nombre de Project Lazarus con el token
 agent_external = CallerContext(
     caller_id="scyfa-executive-agent",
     permission_level=PermissionLevel.LEVEL_3_AGENT_EXTERNAL_HITL,
@@ -112,13 +142,13 @@ dispatcher.send_on_behalf_of_lazzarus(
 
 ---
 
-## Integración con `lazzarus_website` o Sistemas No-Python (Puente HTTP)
+## VI. Puente HTTP Autenticado (para `lazzarus-website` o Sistemas en C++/Go)
 
 ```bash
 lazzarus-dispatch serve --host 127.0.0.1 --port 8770
 ```
 
-Endpoints autenticados con `Authorization: Bearer <API_KEY>`:
+Endpoints protegidos con `Authorization: Bearer <API_KEY>` (mapa en `LAZZARUS_CALLER_KEYS_JSON`):
 - `GET /health`
 - `POST /v1/website-contact` (`LEVEL_1_WEBSITE_INGRESS`+)
 - `POST /v1/alerts` (`LEVEL_0`..`LEVEL_4` según urgencia)
@@ -127,61 +157,45 @@ Endpoints autenticados con `Authorization: Bearer <API_KEY>`:
 
 ---
 
-## Pruebas
+## VII. Servidor SMTP Propio Entrante (`@tu-dominio`)
+
+`lazzarus-feilian` incluye su propio servidor **SMTP entrante RFC-5321** en Python `asyncio` (`src/lazzarus_dispatch/inbound/`), con protección estricta anti-open-relay (`550`), rate limiting por IP, soporte `STARTTLS` opcional, almacenamiento atómico fuera de Git (`~/lazzarus-state/mail` en desarrollo; `/srv/lazzarus/mail` en nodos Linux) y reenvío opcional de alertas urgentes.
+
+### Buzones Autorizados por Integrante (`Z77`, `Z1`–`Z7`)
+
+Configurando `LAZZARUS_MAIL_DOMAIN=tu-dominio`:
+- `z77@tu-dominio` / `elias.ferro@tu-dominio` (`Z77`)
+- `z7@tu-dominio` / `julian.soler@tu-dominio` (`Z7`)
+- `z6@tu-dominio` / `lucio.fernandez@tu-dominio` (`Z6`)
+- `z1@tu-dominio` / `iker.salas@tu-dominio` (`Z1`)
+- `z2@tu-dominio` / `sebastian.quintero@tu-dominio` (`Z2`)
+- `z3@tu-dominio` / `nico.arce@tu-dominio` (`Z3`)
+- `z4@tu-dominio` / `dario.mendez@tu-dominio` (`Z4`)
+- `z5@tu-dominio` / `mateo.varga@tu-dominio` (`Z5`)
+- Compartidos: `contact@`, `scyfa@`, `studio@`, `security@`, `postmaster@`, `abuse@`
+
+### Comandos Operativos
 
 ```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -v
+# Listar direcciones activas para tu dominio
+PYTHONPATH=src python3 -m lazzarus_dispatch.cli mailboxes --domain lazzrus.com
+
+# Encender el servidor SMTP entrante (sin root; estado fuera de git)
+PYTHONPATH=src python3 -m lazzarus_dispatch.cli smtp-serve \
+  --domain lazzrus.com --host 0.0.0.0 --port 2525 --maildir ~/lazzarus-state/mail
+
+# Con reenvio automatico de alertas urgentes via Gmail SMTP:
+PYTHONPATH=src python3 -m lazzarus_dispatch.cli smtp-serve \
+  --domain lazzrus.com --host 0.0.0.0 --port 2525 --maildir ~/lazzarus-state/mail --forward-alerts
+
+# Consultar la bandeja local de cualquier integrante
+PYTHONPATH=src python3 -m lazzarus_dispatch.cli inbox --code Z77 --maildir ~/lazzarus-state/mail
 ```
 
 ---
 
-## Servidor SMTP Propio Entrante (`@tu-dominio`) en tu Computadora
-
-`lazzarus-dispatch` incluye su propio servidor **SMTP entrante RFC-5321** en Python puro (`src/lazzarus_dispatch/inbound/`), con protección anti-open-relay, rate limiting por IP, soporte `STARTTLS` opcional, almacenamiento persistente por integrante (`maildata/<ZCODE>/*.eml`) y reenvío opcional de alertas urgentes.
-
-### Buzones Oficiales Automáticos por Integrante
-
-Al configurar `LAZZARUS_MAIL_DOMAIN=tu-dominio.dev`, el servidor acepta correo exclusivamente para los 8 integrantes y roles oficiales (y rechaza con `550` cualquier intento de open-relay o buzón inexistente):
-
-- `z77@tu-dominio.dev` / `elias.ferro@tu-dominio.dev` (`Z77`)
-- `z7@tu-dominio.dev` / `julian.soler@tu-dominio.dev` (`Z7`)
-- `z6@tu-dominio.dev` / `lucio.fernandez@tu-dominio.dev` (`Z6`)
-- `z1@tu-dominio.dev` / `iker.salas@tu-dominio.dev` (`Z1`)
-- `z2@tu-dominio.dev` / `sebastian.quintero@tu-dominio.dev` (`Z2`)
-- `z3@tu-dominio.dev` / `nico.arce@tu-dominio.dev` (`Z3`)
-- `z4@tu-dominio.dev` / `dario.mendez@tu-dominio.dev` (`Z4`)
-- `z5@tu-dominio.dev` / `mateo.varga@tu-dominio.dev` (`Z5`)
-- Buzones compartidos: `contact@`, `scyfa@`, `studio@`, `security@`, `postmaster@`, `abuse@`
-
-### Comandos para Encenderlo y Leer Bandejas
+## VIII. Pruebas
 
 ```bash
-# Ver las direcciones activas para tu dominio
-PYTHONPATH=src python3 -m lazzarus_dispatch.cli mailboxes --domain lazzarus.dev
-
-# Levantar el servidor SMTP propio en tu PC (puerto 2525 sin root; estado fuera de git)
-PYTHONPATH=src python3 -m lazzarus_dispatch.cli smtp-serve \
-  --domain lazzarus.dev --host 0.0.0.0 --port 2525 --maildir ~/lazzarus-state/mail
-
-# Con reenvio automatico de alertas a correos reales via Gmail SMTP:
-PYTHONPATH=src python3 -m lazzarus_dispatch.cli smtp-serve \
-  --domain lazzarus.dev --host 0.0.0.0 --port 2525 --maildir ~/lazzarus-state/mail --forward-alerts
-
-# Leer los correos recibidos de cualquier integrante desde terminal:
-PYTHONPATH=src python3 -m lazzarus_dispatch.cli inbox --code Z77 --maildir ~/lazzarus-state/mail
+PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
-
-### Requisitos de Red para Recibir Correos Reales desde Internet en tu PC
-
-1. **Registros DNS en tu dominio (Cloudflare / Porkbun):**
-   - Registro `A`: `mail.tu-dominio.dev` -> tu IP pública (o IP del puente VPS) con **proxy desactivado (DNS Only / nube gris)** porque Cloudflare proxy no reenvía tráfico SMTP.
-   - Registro `MX`: `@` -> `mail.tu-dominio.dev` (prioridad `10`).
-2. **Puerto TCP 25 (dato técnico importante):**
-   - Los servidores de correo del mundo (Gmail, Outlook, corporativos) siempre entregan correo entrante al **puerto TCP 25**.
-   - Si tu router y proveedor de internet (ISP) permiten puerto 25 entrante, reenvía `25 -> 2525` en tu router hacia tu PC (así Python corre sin privilegios `root`).
-   - Si tu ISP doméstico bloquea el puerto 25 o usa CGNAT (muy común en redes residenciales), levanta un puente mínimo gratuito (ej. una instancia **AWS EC2 `t2.micro` Free Tier**) y abre un túnel SSH reverso desde tu PC mientras esté encendida:
-     ```bash
-     ssh -N -R 0.0.0.0:2525:127.0.0.1:2525 usuario@TU_EC2_PUBLICA
-     ```
-     y en la EC2 redirige puerto `25 -> 2525` con `iptables`. Mientras tu PC esté encendida, todo correo enviado a `z77@tu-dominio.dev` (o cualquier integrante) llegará directo a tu máquina.
-
