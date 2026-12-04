@@ -100,8 +100,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     smtp_p.add_argument(
         "--maildir",
-        default=os.environ.get("LAZZARUS_MAILDIR_PATH", "./maildata"),
-        help="Directory where incoming .eml messages and JSONL indexes are stored.",
+        default=os.environ.get("LAZZARUS_MAILDIR_PATH", "~/lazzarus-state/mail"),
+        help="Directory where incoming .eml messages and JSONL indexes are stored (outside git; /srv/lazzarus/mail on nodes).",
     )
     smtp_p.add_argument(
         "--forward-alerts",
@@ -127,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     inbox_p.add_argument("--code", required=True, help="Member Z-code (e.g. Z77, Z5).")
     inbox_p.add_argument(
         "--maildir",
-        default=os.environ.get("LAZZARUS_MAILDIR_PATH", "./maildata"),
+        default=os.environ.get("LAZZARUS_MAILDIR_PATH", "~/lazzarus-state/mail"),
     )
     inbox_p.add_argument("--limit", type=int, default=20)
 

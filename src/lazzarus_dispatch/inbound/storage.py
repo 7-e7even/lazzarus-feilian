@@ -32,13 +32,13 @@ class LocalMailboxStore:
     """Stores raw .eml messages and JSONL metadata indexes per Z-code safely on disk."""
 
     def __init__(self, root_dir: str | Path) -> None:
-        self.root_dir = Path(root_dir).resolve()
+        self.root_dir = Path(root_dir).expanduser().resolve()
         self.root_dir.mkdir(parents=True, exist_ok=True)
 
     @classmethod
     def from_env(cls) -> LocalMailboxStore:
-        raw_path = os.environ.get("LAZZARUS_MAILDIR_PATH", "./maildata").strip()
-        return cls(raw_path or "./maildata")
+        raw_path = os.environ.get("LAZZARUS_MAILDIR_PATH", "~/lazzarus-state/mail").strip()
+        return cls(raw_path or "~/lazzarus-state/mail")
 
     def _member_dir(self, z_code: str) -> Path:
         clean = z_code.strip().upper()

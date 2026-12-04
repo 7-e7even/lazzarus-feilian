@@ -14,6 +14,18 @@ venv/
 .mypy_cache/
 .ruff_cache/
 maildata/
+Maildir/
+*.eml
+*.mbox
+*.jsonl
+*.sqlite
+*.db
+*.log
 *.pem
 *.key
+*.p12
+*.age
+age.key
+wg*.conf
+secrets/
 

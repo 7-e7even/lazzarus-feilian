@@ -33,7 +33,7 @@ Librería Python modular (cero dependencias externas de terceros; 100% bibliotec
 ## Instalación Local o Desde GitHub
 
 ```bash
-cd /home/alberto/Documentos/lazZrus/lazzarus-dispatch
+cd ~/lazzarus/dispatch
 pip install -e .
 ```
 
@@ -159,16 +159,16 @@ Al configurar `LAZZARUS_MAIL_DOMAIN=tu-dominio.dev`, el servidor acepta correo e
 # Ver las direcciones activas para tu dominio
 PYTHONPATH=src python3 -m lazzarus_dispatch.cli mailboxes --domain lazzarus.dev
 
-# Levantar el servidor SMTP propio en tu PC (puerto 2525 sin root)
+# Levantar el servidor SMTP propio en tu PC (puerto 2525 sin root; estado fuera de git)
 PYTHONPATH=src python3 -m lazzarus_dispatch.cli smtp-serve \
-  --domain lazzarus.dev --host 0.0.0.0 --port 2525 --maildir ./maildata
+  --domain lazzarus.dev --host 0.0.0.0 --port 2525 --maildir ~/lazzarus-state/mail
 
 # Con reenvio automatico de alertas a correos reales via Gmail SMTP:
 PYTHONPATH=src python3 -m lazzarus_dispatch.cli smtp-serve \
-  --domain lazzarus.dev --host 0.0.0.0 --port 2525 --forward-alerts
+  --domain lazzarus.dev --host 0.0.0.0 --port 2525 --maildir ~/lazzarus-state/mail --forward-alerts
 
 # Leer los correos recibidos de cualquier integrante desde terminal:
-PYTHONPATH=src python3 -m lazzarus_dispatch.cli inbox --code Z77
+PYTHONPATH=src python3 -m lazzarus_dispatch.cli inbox --code Z77 --maildir ~/lazzarus-state/mail
 ```
 
 ### Requisitos de Red para Recibir Correos Reales desde Internet en tu PC
