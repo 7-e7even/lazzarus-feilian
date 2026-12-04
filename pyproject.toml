@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "lazzarus-dispatch"
 version = "0.1.0"
-description = "Modular Python mail dispatch, urgency routing, RBAC, and Human-in-the-Loop notification library for Project Lazarus."
+description = "lazzarus-feilian (飛廉) — Modular Python mail dispatch, urgency routing, RBAC, HITL, and inbound SMTP library for Project Lazarus."
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
